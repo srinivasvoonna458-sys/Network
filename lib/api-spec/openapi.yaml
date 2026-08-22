@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: analysis
+    description: Saved network traffic analysis runs
 paths:
   /healthz:
     get:
@@ -24,6 +26,39 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /analysis-runs:
+    get:
+      operationId: listAnalysisRuns
+      tags: [analysis]
+      summary: List saved analysis runs
+      description: Returns the most recent saved traffic analysis summaries
+      responses:
+        "200":
+          description: Analysis run summaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnalysisRun"
+    post:
+      operationId: createAnalysisRun
+      tags: [analysis]
+      summary: Save an analysis run
+      description: Stores a traffic analysis summary without storing the uploaded CSV contents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalysisRunInput"
+      responses:
+        "201":
+          description: Saved analysis run
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisRun"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +68,86 @@ components:
           type: string
       required:
         - status
+    AnalysisRun:
+      type: object
+      properties:
+        id:
+          type: number
+        fileName:
+          type: string
+        totalFlows:
+          type: number
+        detectedAttacks:
+          type: number
+        benignFlows:
+          type: number
+        attackRate:
+          type: number
+        precision:
+          type: number
+        recall:
+          type: number
+        f1:
+          type: number
+        modelName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - fileName
+        - totalFlows
+        - detectedAttacks
+        - benignFlows
+        - attackRate
+        - precision
+        - recall
+        - f1
+        - modelName
+        - createdAt
+    AnalysisRunInput:
+      type: object
+      properties:
+        fileName:
+          type: string
+          minLength: 1
+        totalFlows:
+          type: number
+          minimum: 0
+        detectedAttacks:
+          type: number
+          minimum: 0
+        benignFlows:
+          type: number
+          minimum: 0
+        attackRate:
+          type: number
+          minimum: 0
+          maximum: 1
+        precision:
+          type: number
+          minimum: 0
+          maximum: 1
+        recall:
+          type: number
+          minimum: 0
+          maximum: 1
+        f1:
+          type: number
+          minimum: 0
+          maximum: 1
+        modelName:
+          type: string
+          minLength: 1
+      required:
+        - fileName
+        - totalFlows
+        - detectedAttacks
+        - benignFlows
+        - attackRate
+        - precision
+        - recall
+        - f1
+        - modelName
 
