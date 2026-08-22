@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Network Intrusion Detector"
+description = "A technical network security dashboard that accepts CICIDS and UNSW-NB15-style CSV traffic flows, classifies normal versus suspicious activity locally, and visualizes attack distribution with model performance metrics."
+version = "1.0.0"
+id = "artifacts/network-intrusion-detector"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25852
+
+[services.development]
+run = "pnpm --filter @workspace/network-intrusion-detector run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/network-intrusion-detector", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/network-intrusion-detector/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25852"
+BASE_PATH = "/"
